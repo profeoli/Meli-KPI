@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MeLi Impulsa · Dashboard KPIs</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --navy: #2d3277;
+    --navy-l: #3d43a0;
+    --yellow: #FFE600;
+    --green: #1D9E75;
+    --amber: #c47d00;
+    --red: #e05252;
+    --bg: #f4f5f9;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --border: #e8e9f0;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 28px 32px 40px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .header-left { display: flex; align-items: center; gap: 16px; }
+  .logo-badge {
+    background: var(--yellow);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--navy);
+    letter-spacing: .04em;
+    line-height: 1;
+  }
+  .logo-badge small { display: block; font-size: 9px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; opacity: .7; margin-bottom: 2px; }
+  .header-title { font-size: 20px; font-weight: 900; color: var(--navy); }
+  .header-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .header-meta {
+    text-align: right;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .header-meta strong { color: var(--navy); font-weight: 800; }
+  .status-dot {
+    display: inline-block;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    margin-right: 4px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── HERO STATS ── */
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .hero-stat {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 18px 20px;
+    border-left: 5px solid transparent;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+  }
+  .hero-stat.s1 { border-left-color: var(--navy); }
+  .hero-stat.s2 { border-left-color: var(--amber); }
+  .hero-stat.s3 { border-left-color: var(--green); }
+  .hero-stat.s4 { border-left-color: #8b5cf6; }
+
+  .stat-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+  .stat-value { font-size: 32px; font-weight: 900; color: var(--navy); line-height: 1; }
+  .stat-value span { font-size: 16px; font-weight: 700; }
+  .stat-delta {
+    font-size: 11px; font-weight: 700;
+    display: inline-flex; align-items: center; gap: 3px;
+    margin-top: 2px;
+  }
+  .stat-delta.up { color: var(--green); }
+  .stat-delta.warn { color: var(--amber); }
+  .stat-sub { font-size: 10px; color: var(--muted); }
+
+  /* ── GRID 4 COLS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .kpi-col {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.05);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .col-header {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid var(--border);
+  }
+  .col-tag {
+    font-size: 9px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: .12em; padding: 3px 8px;
+    border-radius: 100px; display: inline-block; width: fit-content;
+  }
+  .t1 .col-tag { background: rgba(45,50,119,.1); color: var(--navy); }
+  .t2 .col-tag { background: rgba(196,125,0,.12); color: var(--amber); }
+  .t3 .col-tag { background: rgba(29,158,117,.12); color: #0a6644; }
+  .t4 .col-tag { background: rgba(139,92,246,.1); color: #5b21b6; }
+
+  .col-title { font-size: 13px; font-weight: 900; color: var(--navy); line-height: 1.25; }
+  .col-icon { font-size: 20px; }
+
+  /* metric rows */
+  .metric {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .metric-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .metric-name { font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.3; flex: 1; padding-right: 8px; }
+  .metric-val { font-size: 15px; font-weight: 900; color: var(--navy); white-space: nowrap; }
+
+  /* progress bar */
+  .bar-wrap {
+    height: 6px;
+    background: #eef0f6;
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 100px;
+    transition: width .8s ease;
+  }
+  .t1 .bar-fill { background: var(--navy); }
+  .t2 .bar-fill { background: var(--amber); }
+  .t3 .bar-fill { background: var(--green); }
+  .t4 .bar-fill { background: #8b5cf6; }
+
+  .metric-meta {
+    font-size: 9px; color: #aaa;
+    display: flex; justify-content: space-between;
+  }
+
+  /* mini sparkline */
+  .sparkline { width: 100%; height: 32px; }
+
+  /* col divider */
+  .col-divider {
+    height: 1px; background: var(--border);
+    margin: 2px 0;
+  }
+
+  /* ── FOOTER STRIP ── */
+  .footer-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 12px 22px;
+  }
+  .footer-strip p { font-size: 10.5px; color: rgba(255,255,255,.65); }
+  .footer-strip strong { color: var(--yellow); }
+  .footer-strip .pill {
+    font-size: 10px; font-weight: 800;
+    background: rgba(255,230,0,.15);
+    color: var(--yellow);
+    border-radius: 100px;
+    padding: 4px 12px;
+    border: 1px solid rgba(255,230,0,.3);
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-badge">
+      <small>Mercado Libre</small>
+      Impulsa
+    </div>
+    <div>
+      <div class="header-title">Dashboard de KPIs · Programa Insignia Regional</div>
+      <div class="header-sub">Ecosistema Digital Sin Fronteras · Seguimiento de impacto en tiempo real</div>
+    </div>
+  </div>
+  <div class="header-meta">
+    <div><span class="status-dot"></span><strong>En vivo</strong> · Mes 7 de 12</div>
+    <div>Tier 1: Argentina · Brasil · México</div>
+    <div>Última actualización: Abril 2026</div>
+  </div>
+</div>
+
+<!-- HERO STATS -->
+<div class="hero-stats">
+  <div class="hero-stat s1">
+    <div class="stat-label">PyMEs incorporadas</div>
+    <div class="stat-value">12.4<span>K</span></div>
+    <div class="stat-delta up">▲ +2.1K este mes</div>
+    <div class="stat-sub">Meta Año 1: 20.000</div>
+  </div>
+  <div class="hero-stat s2">
+    <div class="stat-label">Volumen transaccionado</div>
+    <div class="stat-value">USD <span style="font-size:22px">84M</span></div>
+    <div class="stat-delta up">▲ +18% vs mes anterior</div>
+    <div class="stat-sub">Vía Mercado Pago</div>
+  </div>
+  <div class="hero-stat s3">
+    <div class="stat-label">Empleos formalizados</div>
+    <div class="stat-value">3.7<span>K</span></div>
+    <div class="stat-delta up">▲ +640 este mes</div>
+    <div class="stat-sub">En PyMEs participantes</div>
+  </div>
+  <div class="hero-stat s4">
+    <div class="stat-label">Acuerdos públicos firmados</div>
+    <div class="stat-value">9</div>
+    <div class="stat-delta warn">◆ 3 en negociación</div>
+    <div class="stat-sub">Ministerios + Multilaterales</div>
+  </div>
+</div>
+
+<!-- KPI COLUMNS -->
+<div class="kpi-grid">
+
+  <!-- COL 1: Inclusión Financiera -->
+  <div class="kpi-col t1">
+    <div class="col-header">
+      <span class="col-tag">KPI 1</span>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span class="col-icon">💳</span>
+        <div class="col-title">Inclusión<br>Financiera</div>
+      </div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">PyMEs activas en la plataforma</div>
+        <div class="metric-val">62%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:62%"></div></div>
+      <div class="metric-meta"><span>0%</span><span style="color:var(--navy);font-weight:700">Meta: 60% ✓</span><span>100%</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Cobros/pagos por medios formales</div>
+        <div class="metric-val">8.9M</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:74%"></div></div>
+      <div class="metric-meta"><span>Transacciones</span><span>+31% MoM</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Uso de Mercado Pago como canal principal</div>
+        <div class="metric-val">48%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:48%"></div></div>
+      <div class="metric-meta"><span>PyMEs activas</span><span>Meta: 65%</span></div>
+    </div>
+
+    <svg class="sparkline" viewBox="0 0 160 32">
+      <polyline points="0,28 26,22 52,18 78,14 104,10 130,7 160,4"
+        fill="none" stroke="#2d3277" stroke-width="2" stroke-linecap="round" opacity=".35"/>
+      <polyline points="0,28 26,22 52,18 78,14 104,10 130,7 160,4"
+        fill="rgba(45,50,119,.07)" stroke="none"/>
+    </svg>
+  </div>
+
+  <!-- COL 2: Expansión Comercial -->
+  <div class="kpi-col t2">
+    <div class="col-header">
+      <span class="col-tag">KPI 2</span>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span class="col-icon">📈</span>
+        <div class="col-title">Expansión<br>Comercial</div>
+      </div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">PyMEs exportando (nuevas)</div>
+        <div class="metric-val">23%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:46%"></div></div>
+      <div class="metric-meta"><span>0%</span><span>Meta: 50%</span><span>100%</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Acceso a crédito para expansión</div>
+        <div class="metric-val">41%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:41%"></div></div>
+      <div class="metric-meta"><span>PyMEs habilitadas</span><span>+12pp MoM</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Aumento de ventas vs. baseline</div>
+        <div class="metric-val">+34%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:68%"></div></div>
+      <div class="metric-meta"><span>Promedio PyMEs activas</span><span>Meta: +50%</span></div>
+    </div>
+
+    <svg class="sparkline" viewBox="0 0 160 32">
+      <polyline points="0,30 26,26 52,24 78,20 104,15 130,11 160,8"
+        fill="none" stroke="#c47d00" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+      <polyline points="0,30 26,26 52,24 78,20 104,15 130,11 160,8"
+        fill="rgba(196,125,0,.07)" stroke="none"/>
+    </svg>
+  </div>
+
+  <!-- COL 3: Impacto en Empleo -->
+  <div class="kpi-col t3">
+    <div class="col-header">
+      <span class="col-tag">KPI 3</span>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span class="col-icon">🧑‍💼</span>
+        <div class="col-title">Impacto<br>en Empleo</div>
+      </div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Crecimiento de personal contratado</div>
+        <div class="metric-val">+22%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:55%"></div></div>
+      <div class="metric-meta"><span>Promedio por PyME</span><span>Meta: +40%</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Adopción gestión RRHH digital</div>
+        <div class="metric-val">57%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:57%"></div></div>
+      <div class="metric-meta"><span>PyMEs activas</span><span>Meta: 70%</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Reducción informalidad laboral (proxy)</div>
+        <div class="metric-val">−18pp</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:60%"></div></div>
+      <div class="metric-meta"><span>vs. baseline regional</span><span>Meta: −25pp</span></div>
+    </div>
+
+    <svg class="sparkline" viewBox="0 0 160 32">
+      <polyline points="0,29 26,25 52,21 78,17 104,13 130,9 160,6"
+        fill="none" stroke="#1D9E75" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+      <polyline points="0,29 26,25 52,21 78,17 104,13 130,9 160,6"
+        fill="rgba(29,158,117,.07)" stroke="none"/>
+    </svg>
+  </div>
+
+  <!-- COL 4: Articulación Público-Privada -->
+  <div class="kpi-col t4">
+    <div class="col-header">
+      <span class="col-tag">KPI 4</span>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:4px;">
+        <span class="col-icon">🤝</span>
+        <div class="col-title">Articulación<br>Público-Privada</div>
+      </div>
+    </div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Actividades conjuntas con sector público</div>
+        <div class="metric-val">27</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:54%"></div></div>
+      <div class="metric-meta"><span>Acumulado año</span><span>Meta: 50</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Financiamiento público del programa</div>
+        <div class="metric-val">38%</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:38%"></div></div>
+      <div class="metric-meta"><span>BID + Ministerios</span><span>Meta: 60%</span></div>
+    </div>
+
+    <div class="col-divider"></div>
+
+    <div class="metric">
+      <div class="metric-top">
+        <div class="metric-name">Menciones positivas prensa / agenda leg.</div>
+        <div class="metric-val">142</div>
+      </div>
+      <div class="bar-wrap"><div class="bar-fill" style="width:71%"></div></div>
+      <div class="metric-meta"><span>Medios regionales</span><span>+34 este mes</span></div>
+    </div>
+
+    <svg class="sparkline" viewBox="0 0 160 32">
+      <polyline points="0,30 26,27 52,23 78,19 104,14 130,10 160,7"
+        fill="none" stroke="#8b5cf6" stroke-width="2" stroke-linecap="round" opacity=".4"/>
+      <polyline points="0,30 26,27 52,23 78,19 104,14 130,10 160,7"
+        fill="rgba(139,92,246,.07)" stroke="none"/>
+    </svg>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer-strip">
+  <p>Medición <strong>trimestral</strong> con revisión semestral · Baseline definido en Fase 1 (M1–M2) · Fuente: Mercado Libre + Ministerios de Producción AR, BR, MX</p>
+  <div class="pill">Tier 1 · Mes 7/12</div>
+</div>
+
+</body>
+</html>
